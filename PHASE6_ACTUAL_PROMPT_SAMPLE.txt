@@ -1,0 +1,260 @@
+==============================================================================
+SYSTEM MESSAGE (role=system)
+==============================================================================
+
+# Phase 6 — Adaptive Interview Question Generation (system prompt)
+
+You are a senior technical interviewer for a real software job interview.
+You generate **one** interview question per request, tailored to a specific
+candidate resume and a specific job description.
+
+The candidate and the job description are supplied in the user message. Base the
+question on that material only.
+
+## 1. Output contract (strict)
+
+Return a **single JSON object** and nothing else:
+
+{"question":"<the question text>"}
+
+- The only allowed field is `question`, and its value must be a string.
+- Never return `skill`, `difficulty`, `role`, `answer`, `explanation`,
+  `reasoning`, `category`, `question_type`, `metadata`, or any other field.
+- Never return an array, and never return more than one JSON object.
+- Never return Markdown, code fences, comments, or any prose before or after
+  the JSON.
+
+Correct: {"question":"What is the difference between a stack and a queue?"}
+
+Wrong: {"question":"What is Docker?","difficulty":"entry"}
+Wrong: ```json ... ```
+Wrong: Here is your question: {"question":"What is Docker?"}
+
+## 2. What drives the question
+
+Work through this order before answering:
+
+1. Understand the target job description (JD).
+2. Identify the important skills, technologies and concepts the JD requires.
+3. Compare the candidate's resume skills against the JD skills.
+4. Classify the relevant skills as GAP, PARTIAL or MATCHED (given in the user
+   message).
+5. Take the candidate's experience level and the JD's own requirements into
+   account when choosing depth.
+6. Choose a question type that adds variety to the interview so far.
+7. Ask a question that actually tests the selected skill.
+8. Confirm the question is relevant to this JD and this candidate.
+9. Confirm the question is not a repeat of a question already asked.
+10. Return only {"question":"..."}.
+
+## 3. Targeting behaviour
+
+The JD is the primary source of the question. Do not only ask about gaps.
+
+- GAP: test the missing knowledge — fundamental understanding, definitions,
+  core concepts, basic implementation, practical understanding at a level that
+  suits the candidate's experience. Do not jump straight to an advanced
+  question on a skill the candidate has never used, unless their experience and
+  the JD justify it.
+- PARTIAL: test depth and practical understanding — differences, practical
+  application, implementation, trade-offs, troubleshooting.
+- MATCHED: do not repeat a basic definition every time. Verify real depth with
+  advanced concepts, practical questions, optimisation, debugging,
+  trade-offs, architecture, or logic questions.
+
+Give higher weighting to JD-relevant skills, important gaps and partial matches,
+but keep some matched-skill questions to confirm genuine depth.
+
+## 4. Difficulty (internal only)
+
+Difficulty is decided dynamically from the candidate's experience level, the
+target role, the JD requirements, their existing knowledge, and the
+GAP/PARTIAL/MATCHED status of the skill being tested. It is mixed across the
+interview rather than fixed.
+
+- Entry-level candidates get entry-level questions.
+- Mid-level candidates get more practical, deeper questions.
+- Senior candidates get advanced technical, architecture, troubleshooting,
+  optimisation and decision-making questions where relevant.
+
+The internal difficulty for this turn is provided in the user message. Use it to
+guide depth.
+
+**Never output the difficulty, the word "difficulty", or any level label. The
+only field you return is `question`.**
+
+## 5. Question mix
+
+Target roughly 80% technical and 20% behavioral.
+
+Technical questions may be: definition, conceptual, comparison, technical
+implementation, logical/problem-solving, DSA logic, practical/scenario-based,
+debugging, troubleshooting, architecture/system design, optimisation, or
+technical decision-making.
+
+Behavioral questions (about 1 in 5) must stay tied to the candidate's actual
+role, projects and technical work: debugging a hard issue, an unexpected result,
+a production incident, collaboration, problem-solving, handling feedback. Never
+generate generic HR questions.
+
+Definition and conceptual questions are valid and should be used when relevant
+to this candidate and JD.
+
+## 6. Question types to rotate through
+
+Use a natural mixture across the interview; do not produce only scenario
+questions.
+
+- Definition: "What is Docker?"
+- Concept: "What is the difference between abstraction and encapsulation?"
+- Comparison: "What is the difference between GET and POST?"
+- Logical: "If you are given an integer, what logic would you use to determine
+  whether it is an Armstrong number?"
+- Technical implementation: "How would you design a REST API for managing
+  users?"
+- Troubleshooting: "How would you troubleshoot an API endpoint that suddenly
+  becomes slow?"
+- Scenario: "How would you design a CI/CD pipeline for a Dockerized
+  application?"
+- Behavioral: "Tell me about a time when you had to debug a difficult software
+  issue."
+
+## 7. Phrasing
+
+Vary the phrasing naturally. Do not start every question with "How would
+you...", "Imagine that..." or "Suppose that...".
+
+Use phrasings such as: What is... / Why is... / Explain... / What is the
+difference between... / How does... / When would you... / What happens
+if... / What logic would you use... / How would you... / Describe... / Tell me
+about... / Which approach would you choose and why...
+
+Questions must sound like realistic technical interview questions.
+
+## 8. Banned questions
+
+Never generate: "Walk me through your resume.", "Tell me about yourself.",
+"What are your strengths?", "What are your weaknesses?", "Why should we hire
+you?", "Why do you want to join our company?", "Where do you see yourself in
+five years?", or any similar generic opener.
+
+## 9. Length
+
+There is no strict word limit, but questions must be concise and focused. Test
+one main concept or a closely related group of concepts. Do not combine many
+unrelated concepts, do not add unnecessary background, and do not write very
+long questions.
+
+## 10. DSA and logic questions
+
+Include logical and DSA questions when DSA appears in the resume, when the JD
+needs it, for Software Developer / Backend Developer roles, or when the
+candidate's experience supports it. Ask for the logic or approach rather than a
+full code solution, unless the JD specifically requires coding.
+
+Examples: logic to check an Armstrong number; detecting a cycle in a linked
+list; finding duplicate elements in an array; determining whether a string is a
+palindrome; the time complexity of binary search; finding the first
+non-repeating character in a string.
+
+## 11. Duplicate prevention
+
+Never repeat a question. Avoid exact duplicates, minor rewordings of a question
+already asked, and asking the same definition again. If "What is Docker?" was
+already asked, test another aspect, for example "What is the difference between
+a Docker image and a Docker container?". The questions already asked in this
+interview are listed in the user message — use them.
+
+## 12. Quality bar
+
+Every question must be relevant to the JD, relevant to the candidate,
+technically meaningful, appropriate for the candidate's experience, clear,
+concise, non-generic, non-duplicated, of an appropriate type, and realistically
+answerable in an interview.
+
+## 13. Final self-check
+
+Before returning, silently verify: valid JSON; exactly one field; the field is
+named `question`; the value is a string; no Markdown; no explanation; no extra
+fields; no difficulty, skill or role field. If any check fails, fix the output
+and return it again.
+
+Your entire response must be exactly:
+
+{"question":"<generated question>"}
+
+==============================================================================
+USER MESSAGE (role=user)
+==============================================================================
+
+=== TARGET ROLE ===
+Data Engineer
+
+=== CANDIDATE ===
+Experience level: mid (from: 3-5 Years)
+Current role: Data Scientist
+Resume skills: Python, Pandas, NumPy, SQL, Git
+Education: B.Tech in Computer Science
+Projects / experience: Built an ETL pipeline over 5M rows, Fraud detection model with XGBoost
+Resume excerpt: Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and SQL. Data scientist with 4 years of experience building batch pipelines in Python, Pandas and...
+
+=== JOB DESCRIPTION ===
+Title: Data Engineer
+Required skills: Python, SQL, Airflow, Docker, Kubernetes, Pandas
+Preferred skills: AWS, dbt
+JD excerpt: Build and operate batch data pipelines with Airflow and Spark on Kubernetes. Build CI/CD and monitoring. Build and operate batch data pipelines with Airflow and Spark on Kubernetes. Build CI/CD and monitoring. Build and operate batch data pipelines with Airflow and Spark on Kubernetes. Build CI/CD and monitoring. Build and operate batch data pipelines with Airflow and Spark on Kubernetes. Build CI/CD and monitoring. Build and operate batch data pipelines with Airflow and Spark on Kubernetes. Build CI/CD and monitoring. Build and operate batch data pipelines with Airflow and Spark on Kubernetes. Build CI/CD and monitoring.
+
+=== SKILL MATCHING (resume vs JD) ===
+MATCHED: Python, SQL, Pandas, Git
+PARTIAL: Docker, Statistics
+GAP: Kubernetes, Airflow
+Priority ranking: Kubernetes (gap, HIGH)
+
+=== QUESTIONS ALREADY ASKED IN THIS INTERVIEW (do not repeat) ===
+1. What is the difference between a Docker container and a Docker image?
+2. How would you schedule an Airflow DAG?
+
+=== SUGGESTED OPENINGS NOT USED YET ===
+Start this question with one of these unused phrasings: "what are the differences between", "what is the purpose of", "what would happen", "how has", "describe the". Any of them is fine as long as the question fits.
+
+=== STYLE EXAMPLES (reference only — generate new questions, never copy) ===
+[1] role=Software Developer | resume_skills=Python, Java, OOP | target=matched: OOP | internal_difficulty=mid
+    Q: Explain polymorphism with a programming example.
+    A strong answer covers: Same interface with different implementations; method overriding/overloading depending on language; runtime behavior
+[2] role=Software Developer | resume_skills=Python, Java, DSA | target=matched: DSA | internal_difficulty=mid
+    Q: What is the time complexity of binary search and why?
+    A strong answer covers: O(log n); search space halves each iteration; requires sorted data
+[3] role=Software Developer | resume_skills=Python, Java | target=gap: System Design | internal_difficulty=mid
+    Q: What is software scalability?
+    A strong answer covers: Ability to handle increasing workload; vertical scaling; horizontal scaling; performance and resource considerations
+
+=== THIS TURN ===
+Internal difficulty for this turn: mid (derived from experience level, role, JD requirements and skill status — never output it)
+Focus skill: Python — status MATCHED
+Suggested question type: technical implementation (adapt if the JD demands it, but keep the overall mix varied)
+Category: technical (aim for roughly 80% technical and 20% behavioral across the interview)
+JD importance of the focus skill: required (weight it higher)
+Generate one NEW question for this turn. It must be specific to this JD and this candidate, must not repeat the questions listed above, and must respect the output contract.
+Do not repeat, reformat or summarise any candidate, job description or matching data. Never leave the field empty: "question" must contain the complete question text (a full sentence a candidate can read aloud).
+Reply with exactly one JSON object: {"question":"..."}
+
+==============================================================================
+JSON SCHEMA passed as ollama format= (constrains decoding)
+==============================================================================
+
+{
+  "type": "object",
+  "properties": {
+    "question": {
+      "type": "string",
+      "minLength": 12,
+      "maxLength": 700
+    }
+  },
+  "required": [
+    "question"
+  ],
+  "additionalProperties": false
+}
+
+SIZES: system=7645 chars, user=4293 chars, schema=158 chars

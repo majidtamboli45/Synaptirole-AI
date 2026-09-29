@@ -3,13 +3,17 @@ from app.utils import get_logger
 logger = get_logger("llm")
 
 
-def generate_question(role: str, difficulty: str, context: str = "") -> str:
-    from app.llm.llm_manager import generate
-    prompt = f"""Generate a single interview question for a {role} position.
-Difficulty: {difficulty}
-{f'Context from resume/JD: {context}' if context else ''}
-Return ONLY the question text, nothing else."""
-    return generate(prompt)
+def generate_question(role: str, difficulty: str = "", context: str = "") -> str:
+    """Generate one adaptive question on the configured provider.
+
+    Kept as a thin compatibility wrapper; the full API lives in
+    :mod:`app.llm.question_generator` and returns the question text only. The
+    backend is whichever ``CP_LLM_PROVIDER`` selects, local Ollama by default.
+    """
+    from app.llm.question_generator import context_from_legacy, generate_question as _generate
+
+    return _generate(context_from_legacy(role, difficulty=difficulty, context_text=context))
+
 
 
 def evaluate_answer(question: str, answer: str, context: str = "") -> dict:

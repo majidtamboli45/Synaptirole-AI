@@ -152,6 +152,7 @@ def compute_weighted_skill_gap(
 
     gap_items = [r for r in priority_rankings if r["status"] == "gap"]
     partial_items = [r for r in priority_rankings if r["status"] == "partial"]
+    matched_items = [r for r in priority_rankings if r["status"] == "matched"]
 
     priority_rankings.sort(
         key=lambda r: (
@@ -185,6 +186,14 @@ def compute_weighted_skill_gap(
         "preferred_skills": pref,
         "resume_skills": resume,
         "priority_rankings": priority_rankings,
+        # The per-status skill lists, not just the counts. `InterviewContext`
+        # reads these three to plan which skill each question targets, and
+        # without them the focus plan was empty and every question had no focus
+        # skill at all. Purely additive: existing consumers of the keys above
+        # are unaffected.
+        "matched_skills": [r["skill"] for r in matched_items],
+        "partial_skills": [r["skill"] for r in partial_items],
+        "gap_skills": [r["skill"] for r in gap_items],
         "recommendations": recommendations,
         "method_used": req_result.get("method_used", "none") or pref_result.get("method_used", "none"),
     }

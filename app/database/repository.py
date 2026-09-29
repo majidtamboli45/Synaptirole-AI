@@ -104,9 +104,13 @@ class JDRepository:
 class InterviewRepository:
     @staticmethod
     def create(interview: Interview) -> int:
+        # 0 / None both mean "not linked"; the FK columns are nullable, but a literal
+        # 0 would violate FOREIGN KEY (resume_id) REFERENCES resumes(id).
+        resume_id = interview.resume_id or None
+        jd_id = interview.jd_id or None
         with get_cursor() as cur:
             cur.execute("INSERT INTO interviews (user_id, resume_id, jd_id, title, role, difficulty, total_questions, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                        (interview.user_id, interview.resume_id, interview.jd_id, interview.title, interview.role, interview.difficulty, interview.total_questions, interview.status))
+                        (interview.user_id, resume_id, jd_id, interview.title, interview.role, interview.difficulty, interview.total_questions, interview.status))
             return cur.lastrowid
 
     @staticmethod
@@ -125,8 +129,8 @@ class InterviewRepository:
     @staticmethod
     def update(interview: Interview):
         with get_cursor() as cur:
-            cur.execute("UPDATE interviews SET status=?, score=?, duration_seconds=?, started_at=?, completed_at=? WHERE id=?",
-                        (interview.status, interview.score, interview.duration_seconds, interview.started_at, interview.completed_at, interview.id))
+            cur.execute("UPDATE interviews SET status=?, score=?, duration_seconds=?, started_at=?, completed_at=?, total_questions=? WHERE id=?",
+                        (interview.status, interview.score, interview.duration_seconds, interview.started_at, interview.completed_at, interview.total_questions, interview.id))
 
     @staticmethod
     def delete(interview_id: int):

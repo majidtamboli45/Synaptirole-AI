@@ -11,13 +11,36 @@ Rectangle {
     signal nextQuestion()
     signal previousQuestion()
 
-    property int currentQuestion: 3
-    property int totalQuestions: 10
+    readonly property var ctl:
+                        (typeof App !== "undefined" && App) ? App : null
 
-    property string currentQuestionText:
-        "Can you explain the difference between classification and regression in machine learning? Provide an example of each."
+    readonly property bool active: ctl ? ctl.interviewActive : false
+    readonly property bool busy: ctl ? ctl.interviewBusy : false
+    readonly property string statusText: ctl ? ctl.interviewStatus : ""
+    readonly property int currentQuestion:
+                        ctl ? ctl.interviewQuestionIndex : 0
+    readonly property int answeredCount:
+                        ctl ? ctl.interviewAnsweredCount : 0
+    readonly property int remainingSeconds:
+                        ctl ? ctl.interviewTimeRemaining : 0
+    readonly property int budgetSeconds:
+                        ctl ? ctl.interviewBudgetSeconds : 0
+    readonly property int elapsedSeconds:
+                        Math.max(0, budgetSeconds - remainingSeconds)
+    readonly property real progress:
+                        budgetSeconds > 0
+                        ? Math.min(1, elapsedSeconds / budgetSeconds)
+                        : 0
+    // Streamed text keeps the card populated long before generation finishes.
+    readonly property string currentQuestionText:
+                        ctl
+                        ? (ctl.interviewQuestion
+                           || ctl.interviewPartial)
+                        : ""
+    readonly property bool awaitingFirstQuestion:
+                        currentQuestionText.length === 0
 
-    property int elapsedSeconds: 754
+    property string answer: ""
 
     property bool microphoneEnabled: true
     property bool cameraEnabled: true
@@ -44,23 +67,32 @@ Rectangle {
     readonly property int contentMargin: 28
     readonly property int columnGap: 28
 
-    Timer {
-        interval: 1000
-        running: root.recording
-        repeat: true
-
-        onTriggered: {
-            root.elapsedSeconds++
-        }
-    }
-
     function formatTime(seconds) {
-        var minutes = Math.floor(seconds / 60)
-        var secs = seconds % 60
+        var value = Math.max(0, seconds)
+        var minutes = Math.floor(value / 60)
+        var secs = value % 60
 
         return (minutes < 10 ? "0" : "") + minutes +
                ":" +
                (secs < 10 ? "0" : "") + secs
+    }
+
+    function submitAnswer() {
+        if (!root.ctl || root.busy)
+            return
+
+        var text = root.answer.trim()
+        if (text.length === 0)
+            return
+
+        root.ctl.submitInterviewAnswer(text)
+        root.answer = ""
+    }
+
+    function requestEnd() {
+        // The controller finalises the interview and navigates to the report.
+        if (root.ctl)
+            root.ctl.endInterview()
     }
 
     ColumnLayout {
@@ -109,7 +141,6 @@ Rectangle {
 
                     Text {
                         text: "AI/ML Engineer Mock Interview"
-
                         color: root.secondaryText
                         font.pixelSize: 12
                     }
@@ -144,7 +175,7 @@ Rectangle {
                         verticalAlignment: Text.AlignVCenter
                     }
 
-                    onClicked: root.endInterview()
+                    onClicked: root.requestEnd()
                 }
 
                 Rectangle {
@@ -169,9 +200,13 @@ Rectangle {
                         }
 
                         Text {
-                            text: root.formatTime(root.elapsedSeconds)
+                            text: root.formatTime(
+                                      root.remainingSeconds
+                                      )
 
-                            color: root.blueColor
+                            color: root.remainingSeconds <= 60
+                                   ? "#EF4444"
+                                   : root.blueColor
                             font.pixelSize: 12
                             font.bold: true
                         }
@@ -279,10 +314,9 @@ Rectangle {
                                 Text {
                                     anchors.centerIn: parent
 
-                                    text: "Question " +
-                                          root.currentQuestion +
-                                          " of " +
-                                          root.totalQuestions
+                                    text: root.currentQuestion > 0
+                                          ? "Question " + root.currentQuestion
+                                          : "Preparing"
 
                                     color: root.primaryColor
 
@@ -295,12 +329,27 @@ Rectangle {
                         Text {
                             Layout.fillWidth: true
 
-                            text: root.currentQuestionText
+                            // While the answer is being evaluated the question has
+                            // already been submitted, so the main panel would
+                            // otherwise just sit there looking frozen. Show the
+                            // wait message here too, where the candidate is
+                            // actually looking.
+                            text: root.awaitingFirstQuestion
+                                  ? (root.statusText.length > 0
+                                     ? root.statusText
+                                     : "Starting your interview...")
+                                  : root.statusText.length > 0 && !root.currentQuestionText
+                                    ? root.statusText
+                                    : root.currentQuestionText
 
-                            color: root.darkText
+                            color: root.awaitingFirstQuestion
+                                   ? root.secondaryText
+                                   : root.darkText
 
                             font.pixelSize: 17
                             font.bold: false
+                            font.italic: root.busy
+                                          && !root.awaitingFirstQuestion
 
                             lineHeight: 1.45
                             wrapMode: Text.WordWrap
@@ -321,12 +370,31 @@ Rectangle {
                                     height: 6
                                     radius: 3
 
+                                    visible: root.busy
+
+                                    SequentialAnimation on opacity {
+                                        running: root.busy
+                                        loops: Animation.Infinite
+                                        NumberAnimation {
+                                            from: 1
+                                            to: 0.2
+                                            duration: 600
+                                        }
+                                        NumberAnimation {
+                                            from: 0.2
+                                            to: 1
+                                            duration: 600
+                                        }
+                                    }
+
                                     color: root.primaryColor
                                 }
                             }
 
                             Text {
-                                text: "  AI is asking..."
+                                text: root.busy
+                                      ? "  Local model is thinking..."
+                                      : "  Answer below to continue"
 
                                 color: root.secondaryText
                                 font.pixelSize: 11
@@ -756,9 +824,7 @@ Rectangle {
 
                             Text {
                                 text: Math.round(
-                                          root.currentQuestion /
-                                          root.totalQuestions *
-                                          100
+                                          root.progress * 100
                                           ) + "%"
 
                                 color: root.darkText
@@ -778,9 +844,7 @@ Rectangle {
                             color: "#E7E9F1"
 
                             Rectangle {
-                                width: parent.width *
-                                       root.currentQuestion /
-                                       root.totalQuestions
+                                width: parent.width * root.progress
 
                                 height: parent.height
 
@@ -792,10 +856,12 @@ Rectangle {
 
                         Text {
                             text:
-                                root.currentQuestion +
-                                " of " +
-                                root.totalQuestions +
-                                " Questions Completed"
+                                root.answeredCount +
+                                " answered - " +
+                                root.formatTime(
+                                    root.remainingSeconds
+                                    ) +
+                                " remaining"
 
                             color: root.secondaryText
 
@@ -804,8 +870,10 @@ Rectangle {
 
                         InfoRow {
                             icon: "◷"
-                            label: "Duration"
-                            value: "40 - 45 Minutes"
+                            label: "Time budget"
+                            value: root.budgetSeconds > 0
+                                   ? root.formatTime(root.budgetSeconds)
+                                   : "20:00"
                         }
 
                         InfoRow {
@@ -819,12 +887,17 @@ Rectangle {
                 Rectangle {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 235
+                    Layout.fillHeight: true
+
+                    Layout.minimumHeight: 0
 
                     radius: 10
 
                     color: root.cardColor
                     border.color: root.borderColor
                     border.width: 1
+
+                    clip: true
 
                     ColumnLayout {
                         anchors.fill: parent
@@ -934,9 +1007,9 @@ Rectangle {
 
                 Rectangle {
                     Layout.fillWidth: true
-                    Layout.fillHeight: true
+                    Layout.preferredHeight: 300
 
-                    Layout.minimumHeight: 155
+                    Layout.minimumHeight: 240
 
                     radius: 10
 
@@ -952,7 +1025,7 @@ Rectangle {
                         spacing: 14
 
                         Text {
-                            text: "Question Navigation"
+                            text: "Your Answer"
 
                             color: root.darkText
 
@@ -960,60 +1033,38 @@ Rectangle {
                             font.bold: true
                         }
 
-                        Flow {
+                        TextArea {
+                            id: answerBox
+
                             Layout.fillWidth: true
+                            Layout.minimumHeight: 96
 
-                            spacing: 6
+                            placeholderText:
+                                "Type your answer here, or speak it aloud - "
+                                + "then submit to get the next question."
 
-                            Repeater {
-                                model: root.totalQuestions
+                            wrapMode: TextArea.Wrap
 
-                                delegate: Rectangle {
-                                    width: 28
-                                    height: 28
+                            font.pixelSize: 11
+                            color: root.darkText
+                            placeholderTextColor: root.mutedText
 
-                                    radius: 14
+                            background: Rectangle {
+                                radius: 8
+                                color: "#FBFBFE"
+                                border.color: root.borderColor
+                                border.width: 1
+                            }
 
-                                    property int number: index + 1
+                            enabled: !root.busy && !root.awaitingFirstQuestion
 
-                                    color:
-                                        number < root.currentQuestion
-                                        ? root.successColor
-                                        : number === root.currentQuestion
-                                          ? root.primaryColor
-                                          : "#FFFFFF"
+                            onTextChanged: root.answer = text
 
-                                    border.color:
-                                        number > root.currentQuestion
-                                        ? "#D5D8E2"
-                                        : "transparent"
-
-                                    Text {
-                                        anchors.centerIn: parent
-
-                                        text: parent.number
-
-                                        color:
-                                            parent.number <=
-                                            root.currentQuestion
-                                            ? "white"
-                                            : root.secondaryText
-
-                                        font.pixelSize: 10
-                                        font.bold: true
-                                    }
-
-                                    MouseArea {
-                                        anchors.fill: parent
-
-                                        onClicked: {
-                                            if (number !==
-                                                root.currentQuestion) {
-                                                root.currentQuestion =
-                                                        number
-                                            }
-                                        }
-                                    }
+                            Keys.onReturnPressed: function (event) {
+                                if (!(event.modifiers
+                                      & Qt.ShiftModifier)) {
+                                    event.accepted = true
+                                    root.submitAnswer()
                                 }
                             }
                         }
@@ -1025,38 +1076,52 @@ Rectangle {
                         RowLayout {
                             Layout.fillWidth: true
 
-                            spacing: 12
+                            spacing: 10
+
+                            Text {
+                                Layout.fillWidth: true
+
+                                text: root.statusText
+
+                                color: root.secondaryText
+
+                                // Was 9px, which made the "please wait" message
+                                // effectively invisible on a 1080p screen - the
+                                // candidate had no idea the app had stopped
+                                // waiting for them and was still evaluating.
+                                font.pixelSize: 12
+
+                                visible: root.statusText.length > 0
+
+                                wrapMode: Text.WordWrap
+                            }
 
                             Button {
-                                Layout.fillWidth: true
+                                Layout.preferredWidth: 96
                                 Layout.preferredHeight: 42
 
-                                text: "←  Previous"
+                                text: "+5 min"
 
-                                enabled:
-                                    root.currentQuestion > 1
+                                enabled: root.active
 
                                 background: Rectangle {
                                     radius: 7
 
-                                    color:
-                                        parent.enabled
-                                        ? "#FFFFFF"
-                                        : "#F5F5F8"
+                                    color: parent.enabled
+                                           ? "#FFFFFF"
+                                           : "#F5F5F8"
 
-                                    border.color:
-                                        parent.enabled
-                                        ? "#D9CFFF"
-                                        : "#E7E7EC"
+                                    border.color: parent.enabled
+                                                  ? "#D9CFFF"
+                                                  : "#E7E7EC"
                                 }
 
                                 contentItem: Text {
                                     text: parent.text
 
-                                    color:
-                                        parent.enabled
-                                        ? root.primaryColor
-                                        : "#A5A8B7"
+                                    color: parent.enabled
+                                           ? root.primaryColor
+                                           : "#A5A8B7"
 
                                     font.pixelSize: 10
                                     font.bold: true
@@ -1068,24 +1133,26 @@ Rectangle {
                                         Text.AlignVCenter
                                 }
 
-                                onClicked:
-                                    root.previousQuestion()
+                                onClicked: root.ctl
+                                            ? root.ctl.addInterviewMinutes(5)
+                                            : null
                             }
 
                             Button {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 42
 
-                                text:
-                                    root.currentQuestion ===
-                                    root.totalQuestions
-                                    ? "Finish  ✓"
-                                    : "Next  →"
+                                text: "Submit Answer  →"
+
+                                enabled: root.answer.trim().length > 0
+                                          && !root.busy
 
                                 background: Rectangle {
                                     radius: 7
 
-                                    color: root.primaryColor
+                                    color: parent.enabled
+                                           ? root.primaryColor
+                                           : "#CFC6F7"
                                 }
 
                                 contentItem: Text {
@@ -1103,8 +1170,9 @@ Rectangle {
                                         Text.AlignVCenter
                                 }
 
-                                onClicked:
-                                    root.nextQuestion()
+                                onClicked: {
+                                    root.submitAnswer()
+                                }
                             }
                         }
                     }

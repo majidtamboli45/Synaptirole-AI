@@ -1,44 +1,43 @@
-from app.config import OPENAI_API_KEY, OPENAI_MODEL
+"""Shared helper for the simple text completions used by RAG and scoring.
+
+:mod:`app.llm.question_generator` does not use this. It goes through the
+provider abstraction in :mod:`app.llm.provider` so that retries, schema
+enforcement and error types are handled per backend. The callers here want one
+plain string back and have no use for a 30-second prefill, so this module stays
+deliberately small and routes through whichever provider is configured.
+
+The previous version returned the literal string
+``"[Fallback] Generated response for: ..."`` whenever ``OPENAI_API_KEY`` was
+unset. That fake answer was then scored and stored by
+:mod:`app.llm.answer_evaluator` and :mod:`app.llm.followup_question` as if a
+model had produced it, so a missing key silently produced plausible-looking
+interview data. Missing configuration is now an error.
+"""
+
+from app.llm.provider import LLMError, get_provider
 from app.utils import get_logger
 
 logger = get_logger("llm_manager")
 
-_client = None
-
-
-def _get_client():
-    global _client
-    if _client is None:
-        if not OPENAI_API_KEY:
-            logger.warning("No OPENAI_API_KEY set")
-            return None
-        try:
-            from openai import OpenAI
-            _client = OpenAI(api_key=OPENAI_API_KEY)
-            logger.info("OpenAI client initialized")
-        except ImportError:
-            logger.warning("openai package not installed")
-            return None
-    return _client
-
 
 def generate(prompt: str, model: str = "", temperature: float = 0.7, max_tokens: int = 1024) -> str:
-    client = _get_client()
-    if client is None:
-        return _fallback_generate(prompt)
+    """Return one plain-text completion for ``prompt``.
+
+    Raises :class:`~app.llm.provider.LLMUnavailableError` when the configured
+    provider is not usable. Callers that want a soft failure should catch
+    :class:`~app.llm.provider.LLMError` themselves, so a misconfiguration is
+    visible instead of becoming fake data.
+    """
+    backend = get_provider()
     try:
-        response = client.chat.completions.create(
-            model=model or OPENAI_MODEL,
-            messages=[{"role": "user", "content": prompt}],
+        return backend.chat(
+            [{"role": "user", "content": prompt}],
+            model=model or None,
             temperature=temperature,
-            max_tokens=max_tokens,
+            num_predict=max_tokens,
+            # No schema: this is free text, not the {"question": ...} contract.
+            json_mode=False,
         )
-        return response.choices[0].message.content.strip()
-    except Exception as e:
-        logger.error("LLM generation failed: %s", e)
-        return _fallback_generate(prompt)
-
-
-def _fallback_generate(prompt: str) -> str:
-    logger.info("Using fallback generator (no API key)")
-    return f"[Fallback] Generated response for: {prompt[:100]}..."
+    except LLMError as exc:
+        logger.error("LLM generation failed on the %s provider: %s", backend.name, exc)
+        raise

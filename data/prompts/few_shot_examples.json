@@ -1,0 +1,1005 @@
+{
+  "version": "phase6-v1",
+  "description": "Style and behaviour references for Phase 6 question generation. These are NOT a static question bank: the model must learn question style, GAP/PARTIAL/MATCHED targeting, difficulty adaptation, technical depth and behavioral phrasing from them, then generate new questions from the actual resume + JD.",
+  "allowed_roles": [
+    "Software Developer",
+    "Data Scientist",
+    "Machine Learning Engineer",
+    "AI Engineer",
+    "Frontend Developer",
+    "Backend Developer",
+    "DevOps Engineer"
+  ],
+  "examples": [
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "OOP"],
+      "target": "gap",
+      "target_skill": "Docker",
+      "internal_difficulty": "entry",
+      "question": "What is Docker and why is it used in software development?",
+      "ideal_answer_key_points": ["Containerization", "isolated environments", "dependencies", "portability", "consistency across environments"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "OOP"],
+      "target": "gap",
+      "target_skill": "Docker",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between a Docker image and a Docker container?",
+      "ideal_answer_key_points": ["Image is a read-only template", "container is a running instance", "image layers", "container lifecycle"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java"],
+      "target": "gap",
+      "target_skill": "System Design",
+      "internal_difficulty": "mid",
+      "question": "What is software scalability?",
+      "ideal_answer_key_points": ["Ability to handle increasing workload", "vertical scaling", "horizontal scaling", "performance and resource considerations"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "SQL"],
+      "target": "gap",
+      "target_skill": "REST APIs",
+      "internal_difficulty": "entry",
+      "question": "What is a REST API?",
+      "ideal_answer_key_points": ["REST architectural style", "resources", "HTTP methods", "statelessness", "JSON commonly used for data exchange"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java"],
+      "target": "gap",
+      "target_skill": "Design Patterns",
+      "internal_difficulty": "mid",
+      "question": "What is the Singleton design pattern and when might it be used?",
+      "ideal_answer_key_points": ["Single instance", "controlled access", "shared resource", "thread-safety considerations", "dependency injection alternatives"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "OOP"],
+      "target": "partial",
+      "target_skill": "OOP",
+      "internal_difficulty": "entry",
+      "question": "What are the four main principles of object-oriented programming?",
+      "ideal_answer_key_points": ["Encapsulation", "abstraction", "inheritance", "polymorphism"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "OOP"],
+      "target": "partial",
+      "target_skill": "OOP",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between abstraction and encapsulation?",
+      "ideal_answer_key_points": ["Abstraction hides implementation complexity", "encapsulation bundles data and behavior and controls access"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "DSA"],
+      "target": "partial",
+      "target_skill": "DSA",
+      "internal_difficulty": "entry",
+      "question": "What is the difference between a stack and a queue?",
+      "ideal_answer_key_points": ["Stack uses LIFO", "queue uses FIFO", "common operations and use cases"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "SQL"],
+      "target": "partial",
+      "target_skill": "SQL",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between INNER JOIN and LEFT JOIN in SQL?",
+      "ideal_answer_key_points": ["INNER JOIN returns matching rows", "LEFT JOIN retains all rows from left table and matching right rows"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "Git"],
+      "target": "matched",
+      "target_skill": "Git",
+      "internal_difficulty": "entry",
+      "question": "What is Git and why is it used?",
+      "ideal_answer_key_points": ["Version control", "history", "branching", "collaboration", "distributed version control"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "OOP"],
+      "target": "matched",
+      "target_skill": "OOP",
+      "internal_difficulty": "mid",
+      "question": "Explain polymorphism with a programming example.",
+      "ideal_answer_key_points": ["Same interface with different implementations", "method overriding/overloading depending on language", "runtime behavior"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "DSA"],
+      "target": "matched",
+      "target_skill": "DSA",
+      "internal_difficulty": "mid",
+      "question": "What is the time complexity of binary search and why?",
+      "ideal_answer_key_points": ["O(log n)", "search space halves each iteration", "requires sorted data"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "SQL"],
+      "target": "matched",
+      "target_skill": "SQL",
+      "internal_difficulty": "mid",
+      "question": "What is database normalization and why is it important?",
+      "ideal_answer_key_points": ["Reduce redundancy", "improve consistency", "normal forms", "appropriate trade-offs"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "Git"],
+      "target": "matched",
+      "target_skill": "Git",
+      "internal_difficulty": "mid",
+      "question": "How would you resolve a Git merge conflict?",
+      "ideal_answer_key_points": ["Inspect conflicts", "understand changes", "resolve manually", "test", "stage", "commit"]
+    },
+    {
+      "role": "Software Developer",
+      "jd_role": "Software Developer",
+      "resume_skills": ["Python", "Java", "OOP"],
+      "target": "matched",
+      "target_skill": "Software Development",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a time when you had to debug a difficult software issue.",
+      "ideal_answer_key_points": ["Problem identification", "reproduction", "debugging", "root cause", "fix", "testing", "learning"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "NumPy"],
+      "target": "gap",
+      "target_skill": "Statistics",
+      "internal_difficulty": "entry",
+      "question": "What is descriptive statistics?",
+      "ideal_answer_key_points": ["Methods for summarizing data", "mean", "median", "mode", "variance", "standard deviation", "distributions"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas"],
+      "target": "gap",
+      "target_skill": "Statistics",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between correlation and causation?",
+      "ideal_answer_key_points": ["Correlation measures association", "causation means one variable produces an effect", "correlation does not establish causation"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "NumPy"],
+      "target": "gap",
+      "target_skill": "Probability",
+      "internal_difficulty": "entry",
+      "question": "What is probability and how is it used in data science?",
+      "ideal_answer_key_points": ["Quantifies uncertainty", "events", "probability distributions", "prediction and statistical inference"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas"],
+      "target": "gap",
+      "target_skill": "SQL",
+      "internal_difficulty": "entry",
+      "question": "What is a SQL GROUP BY clause used for?",
+      "ideal_answer_key_points": ["Groups rows based on columns", "enables aggregate functions such as COUNT, SUM, AVG"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "NumPy"],
+      "target": "gap",
+      "target_skill": "Feature Engineering",
+      "internal_difficulty": "mid",
+      "question": "What is feature engineering?",
+      "ideal_answer_key_points": ["Creating, transforming, selecting features", "improve model performance", "representation"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "Scikit-learn"],
+      "target": "partial",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "entry",
+      "question": "What is supervised learning?",
+      "ideal_answer_key_points": ["Learning from labeled data", "classification and regression", "mapping inputs to target outputs"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "Scikit-learn"],
+      "target": "partial",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "entry",
+      "question": "What is the difference between classification and regression?",
+      "ideal_answer_key_points": ["Classification predicts discrete classes", "regression predicts continuous numerical values"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "NumPy"],
+      "target": "partial",
+      "target_skill": "NumPy",
+      "internal_difficulty": "entry",
+      "question": "What is NumPy and why is it commonly used in data science?",
+      "ideal_answer_key_points": ["Numerical computing", "arrays", "vectorization", "mathematical operations", "performance"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas"],
+      "target": "partial",
+      "target_skill": "Pandas",
+      "internal_difficulty": "entry",
+      "question": "What is a Pandas DataFrame?",
+      "ideal_answer_key_points": ["Two-dimensional labeled data structure", "rows/columns", "heterogeneous data", "data manipulation"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "Scikit-learn"],
+      "target": "matched",
+      "target_skill": "Data Science",
+      "internal_difficulty": "mid",
+      "question": "What is data preprocessing and why is it important?",
+      "ideal_answer_key_points": ["Cleaning", "missing values", "duplicates", "encoding", "scaling", "consistency", "model readiness"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "Scikit-learn"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "mid",
+      "question": "What is overfitting in machine learning?",
+      "ideal_answer_key_points": ["Model learns training noise", "high training performance and poor generalization", "regularization and validation"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "Scikit-learn"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "mid",
+      "question": "What is cross-validation?",
+      "ideal_answer_key_points": ["Repeated train-validation splits", "performance estimation", "k-fold cross-validation", "reduces dependence on one split"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "NumPy"],
+      "target": "matched",
+      "target_skill": "Data Analysis",
+      "internal_difficulty": "mid",
+      "question": "How would you handle missing values in a dataset?",
+      "ideal_answer_key_points": ["Understand missingness", "remove or impute", "mean/median/mode", "domain-specific methods", "avoid leakage"]
+    },
+    {
+      "role": "Data Scientist",
+      "jd_role": "Data Scientist",
+      "resume_skills": ["Python", "Pandas", "Scikit-learn"],
+      "target": "matched",
+      "target_skill": "Data Science",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a time when your analysis produced an unexpected result.",
+      "ideal_answer_key_points": ["Validate data", "investigate assumptions", "identify cause", "communicate findings", "corrective action"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "gap",
+      "target_skill": "Deep Learning",
+      "internal_difficulty": "entry",
+      "question": "What is deep learning?",
+      "ideal_answer_key_points": ["Subfield of ML using neural networks with multiple layers", "representation learning", "large datasets"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "gap",
+      "target_skill": "Deep Learning",
+      "internal_difficulty": "entry",
+      "question": "What is a neural network?",
+      "ideal_answer_key_points": ["Layers", "neurons", "weights", "biases", "activation functions", "forward propagation"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "gap",
+      "target_skill": "TensorFlow/PyTorch",
+      "internal_difficulty": "entry",
+      "question": "What is PyTorch used for?",
+      "ideal_answer_key_points": ["Deep learning framework", "tensors", "automatic differentiation", "model development and training"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "gap",
+      "target_skill": "MLOps",
+      "internal_difficulty": "mid",
+      "question": "What is MLOps?",
+      "ideal_answer_key_points": ["Deploying", "monitoring", "versioning", "maintaining ML systems in production"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "gap",
+      "target_skill": "Model Deployment",
+      "internal_difficulty": "mid",
+      "question": "What is model deployment?",
+      "ideal_answer_key_points": ["Making trained model available for inference", "APIs", "batch/real-time serving", "monitoring"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn", "TensorFlow"],
+      "target": "partial",
+      "target_skill": "Deep Learning",
+      "internal_difficulty": "mid",
+      "question": "What is a convolutional neural network?",
+      "ideal_answer_key_points": ["Convolution filters", "feature maps", "pooling", "spatial patterns", "image-related tasks"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "partial",
+      "target_skill": "ML",
+      "internal_difficulty": "entry",
+      "question": "What is the difference between training data and test data?",
+      "ideal_answer_key_points": ["Training learns parameters", "test evaluates generalization", "test should remain unseen"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "partial",
+      "target_skill": "ML",
+      "internal_difficulty": "mid",
+      "question": "What is regularization in machine learning?",
+      "ideal_answer_key_points": ["Penalizes complexity", "L1/L2 regularization", "reduces overfitting"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "partial",
+      "target_skill": "MLOps",
+      "internal_difficulty": "mid",
+      "question": "What is model drift?",
+      "ideal_answer_key_points": ["Model performance changes because data or relationships change", "monitoring and retraining"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn", "ML"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "entry",
+      "question": "What is the difference between precision and recall?",
+      "ideal_answer_key_points": ["Precision measures correctness among predicted positives", "recall measures captured actual positives"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn", "ML"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "mid",
+      "question": "What is the bias-variance tradeoff?",
+      "ideal_answer_key_points": ["Bias from overly simple models", "variance from sensitivity to training data", "balance for generalization"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "mid",
+      "question": "How would you detect overfitting in a trained model?",
+      "ideal_answer_key_points": ["Compare train/validation performance", "learning curves", "cross-validation", "generalization gap"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn", "ML"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "senior",
+      "question": "How would you monitor a machine learning model after deploying it to production?",
+      "ideal_answer_key_points": ["Prediction quality", "data drift", "model drift", "latency", "errors", "resource usage", "alerts", "retraining"]
+    },
+    {
+      "role": "Machine Learning Engineer",
+      "jd_role": "Machine Learning Engineer",
+      "resume_skills": ["Python", "Scikit-learn", "ML"],
+      "target": "matched",
+      "target_skill": "Machine Learning",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a time when a machine learning experiment failed and what you learned from it.",
+      "ideal_answer_key_points": ["Hypothesis", "experiment", "failure analysis", "iteration", "validation", "lesson learned"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM", "RAG"],
+      "target": "gap",
+      "target_skill": "Kubernetes",
+      "internal_difficulty": "mid",
+      "question": "What is an LLM?",
+      "ideal_answer_key_points": ["Large Language Model", "transformer architectures", "large-scale training", "text generation and understanding"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM"],
+      "target": "gap",
+      "target_skill": "RAG",
+      "internal_difficulty": "entry",
+      "question": "What is Retrieval-Augmented Generation?",
+      "ideal_answer_key_points": ["Retrieve relevant external context", "provide context to LLM", "grounded generation", "reduces reliance on model memory"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM"],
+      "target": "gap",
+      "target_skill": "Vector Databases",
+      "internal_difficulty": "entry",
+      "question": "What is a vector database?",
+      "ideal_answer_key_points": ["Stores embeddings", "similarity search", "semantic retrieval", "metadata filtering"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LangChain", "LLM"],
+      "target": "gap",
+      "target_skill": "Prompt Engineering",
+      "internal_difficulty": "entry",
+      "question": "What is prompt engineering?",
+      "ideal_answer_key_points": ["Designing instructions and context to guide model output", "clarity", "constraints", "examples"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM", "RAG"],
+      "target": "gap",
+      "target_skill": "LLM Evaluation",
+      "internal_difficulty": "mid",
+      "question": "What is hallucination in an LLM application?",
+      "ideal_answer_key_points": ["Unsupported or incorrect generated information", "grounding", "retrieval quality", "verification"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LangChain", "LLM"],
+      "target": "partial",
+      "target_skill": "RAG",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between RAG and fine-tuning?",
+      "ideal_answer_key_points": ["RAG adds external context during inference", "fine-tuning changes model parameters", "different use cases"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM"],
+      "target": "partial",
+      "target_skill": "NLP",
+      "internal_difficulty": "entry",
+      "question": "What is tokenization in NLP?",
+      "ideal_answer_key_points": ["Breaking text into tokens", "words/subwords/characters", "tokenizer vocabulary", "model input"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM", "RAG"],
+      "target": "partial",
+      "target_skill": "Embeddings",
+      "internal_difficulty": "mid",
+      "question": "What are embeddings and why are they useful in RAG systems?",
+      "ideal_answer_key_points": ["Numerical vector representations", "semantic similarity", "retrieval", "vector search"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM"],
+      "target": "partial",
+      "target_skill": "LLM",
+      "internal_difficulty": "mid",
+      "question": "What is the context window of an LLM?",
+      "ideal_answer_key_points": ["Maximum tokens model can process in a request", "input/output constraints", "affects long-document processing"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LangChain", "RAG"],
+      "target": "matched",
+      "target_skill": "RAG",
+      "internal_difficulty": "entry",
+      "question": "What are the main steps in a basic RAG pipeline?",
+      "ideal_answer_key_points": ["Document ingestion", "chunking", "embeddings", "vector storage", "retrieval", "prompt construction", "generation"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM", "RAG"],
+      "target": "matched",
+      "target_skill": "LLM",
+      "internal_difficulty": "mid",
+      "question": "How can you reduce hallucinations in an LLM application?",
+      "ideal_answer_key_points": ["Better retrieval", "grounding", "prompt constraints", "citations", "verification", "confidence/fallback mechanisms"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LangChain", "RAG"],
+      "target": "matched",
+      "target_skill": "RAG",
+      "internal_difficulty": "mid",
+      "question": "What is chunking and why is it important in RAG?",
+      "ideal_answer_key_points": ["Split documents into retrievable units", "chunk size/overlap", "retrieval precision", "context quality"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM", "RAG"],
+      "target": "matched",
+      "target_skill": "AI Engineering",
+      "internal_difficulty": "senior",
+      "question": "How would you evaluate whether a RAG system is retrieving the correct documents?",
+      "ideal_answer_key_points": ["Retrieval metrics", "relevance", "recall@k", "precision@k", "test datasets", "human evaluation"]
+    },
+    {
+      "role": "AI Engineer",
+      "jd_role": "AI Engineer",
+      "resume_skills": ["Python", "LLM", "RAG"],
+      "target": "matched",
+      "target_skill": "AI Engineering",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a time when an AI system produced an incorrect answer and how you investigated it.",
+      "ideal_answer_key_points": ["Reproduce issue", "inspect retrieval/context", "model behavior", "identify root cause", "improve system", "validate"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS", "JavaScript"],
+      "target": "gap",
+      "target_skill": "React",
+      "internal_difficulty": "entry",
+      "question": "What is React?",
+      "ideal_answer_key_points": ["JavaScript library for building user interfaces", "components", "declarative UI", "state management"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS", "JavaScript"],
+      "target": "gap",
+      "target_skill": "React",
+      "internal_difficulty": "entry",
+      "question": "What is JSX in React?",
+      "ideal_answer_key_points": ["Syntax extension", "JavaScript and markup", "transformed during build", "expressions in braces"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS"],
+      "target": "gap",
+      "target_skill": "JavaScript",
+      "internal_difficulty": "entry",
+      "question": "What is the DOM?",
+      "ideal_answer_key_points": ["Document Object Model", "tree representation of HTML document", "JavaScript interaction and manipulation"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS", "JavaScript"],
+      "target": "gap",
+      "target_skill": "Responsive Design",
+      "internal_difficulty": "entry",
+      "question": "What is responsive web design?",
+      "ideal_answer_key_points": ["Layout adapts to screen sizes", "media queries", "flexible layouts", "mobile-first design"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS", "JavaScript"],
+      "target": "gap",
+      "target_skill": "Accessibility",
+      "internal_difficulty": "mid",
+      "question": "What is web accessibility?",
+      "ideal_answer_key_points": ["Making websites usable by people with disabilities", "semantic HTML", "keyboard navigation", "labels", "ARIA where appropriate"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["JavaScript", "React"],
+      "target": "partial",
+      "target_skill": "React",
+      "internal_difficulty": "entry",
+      "question": "What are props in React?",
+      "ideal_answer_key_points": ["Inputs passed from parent to child", "read-only from child perspective", "component communication"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["JavaScript", "React"],
+      "target": "partial",
+      "target_skill": "React",
+      "internal_difficulty": "entry",
+      "question": "What is state in React?",
+      "ideal_answer_key_points": ["Data managed by component", "state updates trigger rendering", "useState for functional components"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS"],
+      "target": "partial",
+      "target_skill": "CSS",
+      "internal_difficulty": "entry",
+      "question": "What is the CSS box model?",
+      "ideal_answer_key_points": ["Content", "padding", "border", "margin", "sizing behavior"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["JavaScript", "React"],
+      "target": "partial",
+      "target_skill": "JavaScript",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between let, const, and var in JavaScript?",
+      "ideal_answer_key_points": ["Scope", "reassignment", "hoisting behavior", "block scope", "const prevents reassignment"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS", "JavaScript", "React"],
+      "target": "matched",
+      "target_skill": "Frontend",
+      "internal_difficulty": "entry",
+      "question": "What is semantic HTML?",
+      "ideal_answer_key_points": ["Elements convey meaning", "header/nav/main/article/footer", "accessibility and SEO benefits"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["JavaScript", "React"],
+      "target": "matched",
+      "target_skill": "React",
+      "internal_difficulty": "mid",
+      "question": "What is the Virtual DOM?",
+      "ideal_answer_key_points": ["In-memory representation", "reconciliation", "efficient updates", "comparison with previous tree"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["JavaScript", "React"],
+      "target": "matched",
+      "target_skill": "React",
+      "internal_difficulty": "mid",
+      "question": "How does useEffect work in React?",
+      "ideal_answer_key_points": ["Side effects", "dependency array", "execution timing", "cleanup functions"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["HTML", "CSS", "JavaScript", "React"],
+      "target": "matched",
+      "target_skill": "Frontend",
+      "internal_difficulty": "mid",
+      "question": "How would you improve the performance of a React application?",
+      "ideal_answer_key_points": ["Profiling", "reducing unnecessary renders", "memoization", "lazy loading", "code splitting", "optimized assets"]
+    },
+    {
+      "role": "Frontend Developer",
+      "jd_role": "Frontend Developer",
+      "resume_skills": ["JavaScript", "React"],
+      "target": "matched",
+      "target_skill": "Frontend",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a time when you received feedback on a UI implementation and how you handled it.",
+      "ideal_answer_key_points": ["Understand feedback", "clarify requirements", "implement changes", "test", "collaborate"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "REST"],
+      "target": "gap",
+      "target_skill": "PostgreSQL",
+      "internal_difficulty": "entry",
+      "question": "What is a REST API?",
+      "ideal_answer_key_points": ["REST principles", "resources", "HTTP methods", "statelessness", "representations"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI"],
+      "target": "gap",
+      "target_skill": "PostgreSQL",
+      "internal_difficulty": "entry",
+      "question": "What is PostgreSQL?",
+      "ideal_answer_key_points": ["Open-source relational database", "SQL support", "transactions", "extensibility"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI"],
+      "target": "gap",
+      "target_skill": "Authentication",
+      "internal_difficulty": "mid",
+      "question": "What is authentication and how is it different from authorization?",
+      "ideal_answer_key_points": ["Authentication verifies identity", "authorization determines permissions"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "gap",
+      "target_skill": "Caching",
+      "internal_difficulty": "mid",
+      "question": "What is caching and why is it used in backend systems?",
+      "ideal_answer_key_points": ["Store frequently accessed data", "reduce latency and database load", "expiration/invalidation"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI"],
+      "target": "gap",
+      "target_skill": "Microservices",
+      "internal_difficulty": "mid",
+      "question": "What are microservices?",
+      "ideal_answer_key_points": ["Independently deployable services", "bounded responsibilities", "communication", "scalability", "operational complexity"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "partial",
+      "target_skill": "REST",
+      "internal_difficulty": "entry",
+      "question": "What is the difference between GET and POST in HTTP?",
+      "ideal_answer_key_points": ["GET retrieves resources", "POST submits/creates data", "semantics", "idempotency considerations"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "partial",
+      "target_skill": "SQL",
+      "internal_difficulty": "entry",
+      "question": "What is a database index?",
+      "ideal_answer_key_points": ["Data structure improving query lookup", "read performance", "storage and write overhead"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI"],
+      "target": "partial",
+      "target_skill": "API Design",
+      "internal_difficulty": "mid",
+      "question": "What is idempotency in an API?",
+      "ideal_answer_key_points": ["Repeated same request has same intended effect", "GET/PUT/DELETE generally idempotent", "POST usually not"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "partial",
+      "target_skill": "Backend",
+      "internal_difficulty": "mid",
+      "question": "What is connection pooling?",
+      "ideal_answer_key_points": ["Reuse database connections", "reduce connection overhead", "pool size and resource management"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "matched",
+      "target_skill": "Backend",
+      "internal_difficulty": "entry",
+      "question": "What is middleware in a web application?",
+      "ideal_answer_key_points": ["Code executed during request/response processing", "authentication", "logging", "validation", "error handling"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "matched",
+      "target_skill": "Backend",
+      "internal_difficulty": "mid",
+      "question": "What is database normalization?",
+      "ideal_answer_key_points": ["Reduce redundancy", "improve integrity", "normal forms", "appropriate schema design"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "REST"],
+      "target": "matched",
+      "target_skill": "REST APIs",
+      "internal_difficulty": "mid",
+      "question": "How would you design error handling for a REST API?",
+      "ideal_answer_key_points": ["Appropriate status codes", "consistent error structure", "validation errors", "logging", "no sensitive information"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "SQL"],
+      "target": "matched",
+      "target_skill": "Backend",
+      "internal_difficulty": "senior",
+      "question": "How would you troubleshoot an API endpoint that suddenly becomes slow in production?",
+      "ideal_answer_key_points": ["Logs", "metrics", "database queries", "profiling", "network calls", "resource usage", "bottleneck isolation"]
+    },
+    {
+      "role": "Backend Developer",
+      "jd_role": "Backend Developer",
+      "resume_skills": ["Python", "FastAPI", "REST"],
+      "target": "matched",
+      "target_skill": "Backend Development",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a difficult backend bug you encountered and how you resolved it.",
+      "ideal_answer_key_points": ["Reproduce", "inspect logs", "isolate component", "identify root cause", "implement fix", "test and document"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Linux", "Git"],
+      "target": "gap",
+      "target_skill": "Kubernetes",
+      "internal_difficulty": "entry",
+      "question": "What is Kubernetes?",
+      "ideal_answer_key_points": ["Container orchestration platform", "deployment", "scaling", "service discovery", "self-healing"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Linux", "Git", "Docker"],
+      "target": "gap",
+      "target_skill": "Kubernetes",
+      "internal_difficulty": "entry",
+      "question": "What is a Kubernetes Pod?",
+      "ideal_answer_key_points": ["Smallest deployable unit", "one or more containers", "shared network/storage"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "Git"],
+      "target": "gap",
+      "target_skill": "CI/CD",
+      "internal_difficulty": "entry",
+      "question": "What is CI/CD?",
+      "ideal_answer_key_points": ["Continuous integration", "continuous delivery/deployment", "automated build/test/deployment"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Linux", "Docker"],
+      "target": "gap",
+      "target_skill": "AWS",
+      "internal_difficulty": "entry",
+      "question": "What is cloud computing?",
+      "ideal_answer_key_points": ["On-demand computing resources", "scalability", "pay-as-you-go", "infrastructure/services over network"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Linux", "Docker"],
+      "target": "gap",
+      "target_skill": "Terraform",
+      "internal_difficulty": "mid",
+      "question": "What is Infrastructure as Code?",
+      "ideal_answer_key_points": ["Infrastructure defined through code/configuration", "version control", "repeatability", "automation"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "GitHub Actions"],
+      "target": "partial",
+      "target_skill": "CI/CD",
+      "internal_difficulty": "entry",
+      "question": "What is GitHub Actions?",
+      "ideal_answer_key_points": ["CI/CD automation platform", "workflows", "triggers", "jobs", "steps", "runners"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker"],
+      "target": "partial",
+      "target_skill": "Docker",
+      "internal_difficulty": "entry",
+      "question": "What is a Dockerfile?",
+      "ideal_answer_key_points": ["Instructions for building Docker images", "base image", "dependencies", "commands", "ports/configuration"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Linux", "Docker"],
+      "target": "partial",
+      "target_skill": "Linux",
+      "internal_difficulty": "entry",
+      "question": "What is a Linux process?",
+      "ideal_answer_key_points": ["Running program instance", "PID", "resources", "process states", "parent-child relationships"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "GitHub Actions"],
+      "target": "partial",
+      "target_skill": "CI/CD",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between continuous delivery and continuous deployment?",
+      "ideal_answer_key_points": ["Delivery keeps release ready for manual approval", "deployment automatically releases to production"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "Kubernetes", "Linux"],
+      "target": "matched",
+      "target_skill": "DevOps",
+      "internal_difficulty": "entry",
+      "question": "What is containerization?",
+      "ideal_answer_key_points": ["Packaging application and dependencies into isolated containers", "portability and consistency"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "Kubernetes"],
+      "target": "matched",
+      "target_skill": "Kubernetes",
+      "internal_difficulty": "mid",
+      "question": "What is the difference between a Kubernetes Deployment and a Service?",
+      "ideal_answer_key_points": ["Deployment manages desired pod state and replicas", "Service provides stable network access"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["GitHub Actions", "Docker"],
+      "target": "matched",
+      "target_skill": "CI/CD",
+      "internal_difficulty": "mid",
+      "question": "How would you design a CI/CD pipeline for a Dockerized application?",
+      "ideal_answer_key_points": ["Trigger", "build", "test", "security checks", "image build", "registry", "deployment", "secrets", "rollback"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "Kubernetes", "Linux"],
+      "target": "matched",
+      "target_skill": "DevOps",
+      "internal_difficulty": "senior",
+      "question": "How would you troubleshoot a container that works locally but fails in production?",
+      "ideal_answer_key_points": ["Logs", "environment variables", "networking", "ports", "dependencies", "image differences", "resources", "health checks"]
+    },
+    {
+      "role": "DevOps Engineer",
+      "jd_role": "DevOps Engineer",
+      "resume_skills": ["Docker", "Kubernetes", "Linux"],
+      "target": "matched",
+      "target_skill": "DevOps",
+      "internal_difficulty": "mid",
+      "question": "Tell me about a production deployment issue you encountered and how you investigated it.",
+      "ideal_answer_key_points": ["Incident identification", "logs/metrics", "root cause", "mitigation/rollback", "fix", "validation", "prevention"]
+    }
+  ]
+}

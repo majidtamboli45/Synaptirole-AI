@@ -11,10 +11,22 @@ Rectangle {
     signal openInterviewHistory()
     signal openSettings()
 
-    property color primaryColor: "#5B21F5"
+    property int selectedMinutes: 20
+
+    property color primaryColor: "#5B21F6"
     property color darkText: "#10143A"
     property color secondaryText: "#5D6485"
     property color borderColor: "#E7E8F0"
+
+    // Prime the model's cache while the candidate is still on this screen, so
+    // the first question does not pay a cold ~25s prefill after they press
+    // Start. Guarded in the controller, so revisiting the page is cheap and the
+    // GUI thread is never blocked.
+    onVisibleChanged: {
+        if (visible && App)
+            App.prepareInterviewModel();
+    }
+
 
     ScrollView {
         id: scrollView
@@ -201,6 +213,63 @@ Rectangle {
 
                         RowLayout {
                             Layout.fillWidth: true
+                            Layout.topMargin: 4
+                            spacing: 8
+
+                            Text {
+                                text: "Interview length"
+                                color: darkText
+                                font.pixelSize: 12
+                                font.bold: true
+                            }
+
+                            Repeater {
+                                model: [10, 20, 30, 45]
+
+                                delegate: Rectangle {
+                                    required property int modelData
+
+                                    Layout.preferredWidth: 62
+                                    Layout.preferredHeight: 30
+                                    radius: 15
+
+                                    readonly property bool chosen:
+                                        root.selectedMinutes === modelData
+
+                                    color: chosen ? primaryColor : "#FFFFFF"
+                                    border.color: chosen ? primaryColor : borderColor
+                                    border.width: 1
+
+                                    Text {
+                                        anchors.centerIn: parent
+                                        text: modelData + " min"
+                                        color: parent.chosen
+                                               ? "white"
+                                               : secondaryText
+                                        font.pixelSize: 11
+                                        font.bold: parent.chosen
+                                    }
+
+                                    MouseArea {
+                                        anchors.fill: parent
+                                        onClicked: root.selectedMinutes =
+                                                        modelData
+                                    }
+                                }
+                            }
+
+                            Text {
+                                Layout.fillWidth: true
+                                text: "The interview runs for this long - "
+                                      + "questions keep adapting until the time is up."
+                                color: secondaryText
+                                font.pixelSize: 10
+                                wrapMode: Text.WordWrap
+                            }
+                        }
+
+                        RowLayout {
+                            Layout.fillWidth: true
                             Layout.fillHeight: true
                             spacing: 20
 
@@ -340,7 +409,16 @@ Rectangle {
                                 verticalAlignment: Text.AlignVCenter
                             }
 
-                            onClicked: root.startMockInterview()
+                            onClicked: {
+                                var error = App
+                                        ? App.startInterview(
+                                              root.selectedMinutes
+                                          )
+                                        : ""
+                                if (error === "") {
+                                    root.startMockInterview()
+                                }
+                            }
                         }
                     }
                 }
