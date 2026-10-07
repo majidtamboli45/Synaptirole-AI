@@ -23,7 +23,6 @@ from app.llm.answer_evaluator import (
 from app.interview.followup_question import generate_followup
 from app.config import (
     ASSESS_DISCARD_QUEUE_ON_ESCALATE,
-    FOLLOWUP_THRESHOLD,
     INTERVIEW_DEFAULT_MINUTES,
     INTERVIEW_MAX_MINUTES,
     INTERVIEW_MIN_MINUTES,
@@ -499,9 +498,9 @@ class InterviewManager:
 
     def score_summary(self) -> dict:
         summary = self.ledger.as_dict()
-        summary["threshold"] = FOLLOWUP_THRESHOLD
+        summary["threshold"] = 40
         summary["followups"] = sum(
-            1 for m in self.ledger.marks if m < FOLLOWUP_THRESHOLD
+            1 for m in self.ledger.marks if m < 40
         )
         return summary
 

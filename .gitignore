@@ -7,11 +7,9 @@ venv/
 env/
 
 # IDE
-.vscode/
 .idea/
 
 # Secrets / user data
-.env
 app/data/remember_token.json
 
 # Database
@@ -45,3 +43,5 @@ output_log.txt
 dist/
 build/
 *.spec
+config.bat
+node_modules

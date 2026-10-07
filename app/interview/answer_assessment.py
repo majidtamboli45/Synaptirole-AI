@@ -125,9 +125,9 @@ def _mentioned(skill: str, tokens: set[str]) -> bool:
 
 
 def _band(score: int) -> str:
-    if score >= config.ASSESS_STRONG_AT_OR_ABOVE:
+    if score > 70:
         return "strong"
-    if score < config.ASSESS_WEAK_BELOW:
+    if score < 40:
         return "weak"
     return "ok"
 

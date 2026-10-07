@@ -6,9 +6,9 @@ mark drives the whole interview:
 ======================  ==================  ==========================
 mark                    state               what happens next
 ======================  ==================  ==========================
-``< FOLLOWUP_THRESHOLD``  :class:`FOLLOWUP`  probe the **same** skill
-``>= threshold``          :class:`ADVANCED`  move to the next uncovered skill
-``>= ASSESS_STRONG_...``  :class:`ESCALATED` escalate difficulty, same skill
+``< 40``                :class:`FOLLOWUP`  follow-up question on same skill
+``41-69``               :class:`ESCALATED` ask question on same skill with slightly higher difficulty
+``> 70``                :class:`ADVANCED`  ask question on next skill
 ======================  ==================  ==========================
 
 Question count is deliberately unbounded: the interview runs until the time
@@ -99,10 +99,11 @@ def decide(
 
     score = max(0, min(100, int(technical_score)))
 
-    if score < config.FOLLOWUP_THRESHOLD:
+    # If score < 40: ask follow up question on the same skill
+    if score < 40:
         logger.info(
-            "mark %d below %d: following up on %s",
-            score, config.FOLLOWUP_THRESHOLD, focus_skill or "the same skill",
+            "mark %d below 40: asking follow-up question on %s",
+            score, focus_skill or "the same skill",
         )
         return AdaptiveDecision(
             state=InterviewState.FOLLOWUP,
@@ -110,35 +111,47 @@ def decide(
             technical_score=score,
             assessed=True,
             focus_skill=focus_skill,
-            reason=f"technical score {score} < {config.FOLLOWUP_THRESHOLD}",
-            notes=[f"weak answer ({score}); probing the same skill"],
+            reason=f"technical score {score} < 40",
+            notes=[f"weak answer ({score}); asking follow-up on the same skill"],
         )
 
-    if score >= config.ASSESS_STRONG_AT_OR_ABOVE:
-        logger.info("mark %d: escalating difficulty on %s", score, focus_skill or "the same skill")
+    # If score is between 41 and 69: ask a question on same skill with slightly more difficulty
+    if 41 <= score <= 69:
+        logger.info("mark %d in range 41-69: asking question on same skill with slightly higher difficulty", score)
         return AdaptiveDecision(
             state=InterviewState.ESCALATED,
             action="escalate",
             technical_score=score,
             assessed=True,
             focus_skill=focus_skill,
-            reason=f"technical score {score} >= {config.ASSESS_STRONG_AT_OR_ABOVE}",
-            # The queued question was planned for the next skill at base
-            # difficulty, so it has to be discarded and re-planned for this
-            # skill at a higher one.
+            reason=f"technical score {score} between 41-69",
             invalidate_queue=True,
-            notes=[f"strong answer ({score}); escalating on the same skill"],
+            notes=[f"moderate answer ({score}); escalating on the same skill with slightly higher difficulty"],
         )
 
-    logger.info("mark %d: advancing to the next uncovered skill", score)
+    # If score is more than 70: ask question on next skill
+    if score > 70:
+        logger.info("mark %d > 70: advancing to the next skill", score)
+        return AdaptiveDecision(
+            state=InterviewState.ADVANCED,
+            action="advance",
+            technical_score=score,
+            assessed=True,
+            focus_skill=focus_skill,
+            reason=f"technical score {score} > 70",
+            notes=[f"strong answer ({score}); moving to the next skill"],
+        )
+
+    # Fallback
+    logger.info("mark %d: advancing to the next skill", score)
     return AdaptiveDecision(
         state=InterviewState.ADVANCED,
         action="advance",
         technical_score=score,
         assessed=True,
         focus_skill=focus_skill,
-        reason=f"technical score {score} within the expected range",
-        notes=[f"adequate answer ({score}); moving to the next uncovered skill"],
+        reason=f"technical score {score}",
+        notes=[f"adequate answer ({score}); moving to the next skill"],
     )
 
 
